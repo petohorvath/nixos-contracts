@@ -27,8 +27,8 @@ let
   # The NixOS modules of the adapters' backends.
   backends = {
     preservation = preservation.nixosModules.default;
-    agenix = agenix.nixosModules.default;
-    agenix-rekey = agenix-rekey.nixosModules.default;
+    agenix = "${agenix}/modules/age.nix";
+    agenix-rekey = import "${agenix-rekey}/modules/agenix-rekey.nix" nixpkgs;
   };
   # What the helpers and fixtures evaluate with.
   evaluationArgs = {
