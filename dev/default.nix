@@ -18,47 +18,27 @@
         treefmtShell = config.treefmt.build.devShell;
       };
       checks = import ./checks.nix { inherit pkgs; };
-      nix-unit =
-        let
-          rekey = inputs.agenix-rekey.inputs;
-          hooks = rekey.pre-commit-hooks.inputs;
-        in
-        {
-          package = pkgs.nix-unit;
-          # The sandbox cannot fetch, so every locked input comes from the
-          # store, agenix-rekey's own inputs included.
-          inputs = {
+      nix-unit = {
+        package = pkgs.nix-unit;
+        # Root flake inputs come from the store; dev/_inputs/ sources are
+        # fetched from their lock inside the fixed-output sandbox.
+        inputs = builtins.intersectAttrs (import ../flake.nix).inputs inputs;
+        allowNetwork = true;
+        enableSystemAgnostic = false;
+        tests = {
+          unit = import ../tests/unit { inherit (inputs) nix-libnet nixpkgs; };
+          integration = import ../tests/integration {
             inherit (inputs)
               agenix
               agenix-rekey
-              flake-parts
               nix-libnet
-              nix-unit
               nixpkgs
               preservation
-              treefmt-nix
+              self
               ;
-            "agenix-rekey/devshell" = rekey.devshell;
-            "agenix-rekey/flake-compat" = rekey.flake-compat;
-            "agenix-rekey/pre-commit-hooks" = rekey.pre-commit-hooks;
-            "agenix-rekey/pre-commit-hooks/flake-compat" = hooks.flake-compat;
-            "agenix-rekey/pre-commit-hooks/gitignore" = hooks.gitignore;
-          };
-          enableSystemAgnostic = false;
-          tests = {
-            unit = import ../tests/unit { inherit (inputs) nix-libnet nixpkgs; };
-            integration = import ../tests/integration {
-              inherit (inputs)
-                agenix
-                agenix-rekey
-                nix-libnet
-                nixpkgs
-                preservation
-                self
-                ;
-              inherit system;
-            };
+            inherit system;
           };
         };
+      };
     };
 }

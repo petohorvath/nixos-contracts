@@ -33,19 +33,13 @@ inputs.nixos-contracts = {
     # Only where this flake has the input.
     flake-parts.follows = "flake-parts";
     nix-libnet.follows = "nix-libnet";
-    # Development only.
-    nix-unit.follows = "";
-    treefmt-nix.follows = "";
-    agenix.follows = "";
-    agenix-rekey.follows = "";
-    preservation.follows = "";
   };
 };
 ```
 
 The flake builds its outputs with `flake-parts`, and its modules use `nix-libnet`. Follow each from a flake that already has it as an input, and drop the line otherwise. The flake pins `nix-libnet` to the revision its tests run against, so following it uses the consumer's revision instead.
 
-The other inputs serve only the library's tests and formatter, and the adapters never read them, so the block leaves them out.
+Development and test-only inputs (`nix-unit`, `treefmt-nix`, `agenix`, `agenix-rekey`, and `preservation`) live in `dev/_inputs/flake.nix`, so consumers never lock or fetch them.
 
 The flake exports:
 
